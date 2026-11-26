@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Not yet eligible &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Project submission opens in third year</h1>
+  <p class="muted">
+    {{ profile.user.get_full_name|default:profile.user.username }}, your record shows
+    year of study <strong>{{ profile.year_of_study }}</strong>.
+  </p>
+  <p>
+    A special project is submitted in the third or fourth year of study. If your year of
+    study is wrong, ask your department to correct your student record.
+  </p>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'core:home' %}">Back to the repository</a>
+  </div>
+</div>
+{% endblock %}

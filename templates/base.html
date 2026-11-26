@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LUANAR RESEARCH DATABASE{% endblock %}</title>
+  <style>
+    :root { --ink:#1f2933; --muted:#616e7c; --line:#d9e2ec; --accent:#0b6e4f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+           color:var(--ink); background:#f7f9fb; line-height:1.5; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    .bar { max-width:960px; margin:0 auto; padding:1rem 1.25rem; display:flex;
+           justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:600; text-decoration:none; color:var(--ink); }
+    nav { display:flex; align-items:center; gap:1rem; }
+    nav a { color:var(--muted); text-decoration:none; font-size:.95rem; }
+    nav a:hover { color:var(--accent); }
+    main { max-width:960px; margin:2rem auto; padding:0 1.25rem; }
+    h1 { font-size:1.6rem; margin:0 0 .5rem; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1.5rem; }
+    .actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1.25rem; }
+    .btn { display:inline-block; padding:.55rem 1rem; border-radius:8px; background:var(--accent);
+           color:#fff; text-decoration:none; border:0; font-size:.95rem; cursor:pointer; }
+    .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+    label { display:block; font-size:.9rem; margin:.9rem 0 .3rem; font-weight:500; }
+    input, select, textarea { width:100%; min-height:44px; padding:.55rem .65rem; border:1px solid var(--line);
+                    border-radius:8px; font-size:.95rem; background:#fff; }
+    textarea { min-height:7rem; resize:vertical; }
+    .helptext { color:var(--muted); font-size:.82rem; margin:.25rem 0 0; }
+    .errorlist { color:#b91c1c; list-style:none; padding:0; margin:.3rem 0 0; font-size:.85rem; }
+    .messages { list-style:none; padding:0; }
+    .messages li { background:#e6f4ea; border:1px solid #b7dfc4; padding:.6rem .8rem;
+                   border-radius:8px; margin-bottom:.6rem; }
+    .muted { color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    dl { margin:.75rem 0; } dt { font-size:.85rem; color:var(--muted); } dd { margin:.1rem 0 .8rem; }
+    .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+    img, video, canvas, svg { max-width:100%; height:auto; }
+    button, .btn, nav a { min-height:44px; }
+    nav a { display:inline-flex; align-items:center; }
+    .page-navigation { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.75rem 0 0; }
+    .back-button { position:fixed; left:1rem; bottom:1rem; z-index:90; min-height:44px;
+                   padding:.55rem .9rem; border:1px solid var(--line); border-radius:8px;
+                   background:#fff; color:var(--ink); box-shadow:0 6px 18px rgba(16,35,63,.16);
+                   font:inherit; cursor:pointer; }
+    .breadcrumbs { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:0; padding:0;
+                   list-style:none; font-size:.88rem; }
+    .breadcrumbs a { min-height:44px; display:inline-flex; align-items:center; color:var(--accent); }
+    .table-scroll { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .table-scroll table { min-width:640px; }
+    .skip-link { position:absolute; left:-9999px; top:.5rem; z-index:100; background:#fff; color:var(--ink);
+                 padding:.65rem .9rem; border:1px solid var(--line); border-radius:8px; }
+    .skip-link:focus { left:.75rem; }
+    :focus-visible { outline:3px solid #72a7ff; outline-offset:2px; }
+    @media (max-width:1024px) {
+      main { margin:1.25rem auto; }
+      .bar { padding:.75rem 1rem; }
+    }
+    @media (max-width:768px) {
+      .bar { align-items:flex-start; }
+      nav { width:100%; flex-direction:column; align-items:stretch; gap:.25rem; }
+      nav a, nav form, nav form .btn { width:100%; }
+      nav a { padding:.55rem .4rem; }
+      main { padding:0 .75rem; margin:.75rem auto; }
+      h1 { font-size:1.35rem; }
+      .card { padding:1rem; }
+      .actions { flex-direction:column; }
+      .actions .btn { width:100%; text-align:center; }
+      .grid { grid-template-columns:1fr; }
+      .page-navigation { padding:.25rem 0; }
+      .back-button { left:.75rem; bottom:.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="bar">
+      <a class="brand" href="{% url 'core:home' %}">LUANAR RESEARCH DATABASE</a>
+      <nav>
+        {% if user.is_authenticated %}
+          <a href="{% url 'reporting:dashboard' %}">{{ user.get_full_name|default:user.username }}</a>
+          {% if user.student_profile %}<a href="{% url 'repository:project_edit' %}">My project</a>{% endif %}
+          {% if user.staff_profile.can_supervise %}<a href="{% url 'repository:review_queue' %}">Supervision</a>{% endif %}
+          {% if user.staff_profile.is_librarian %}<a href="{% url 'repository:catalogue_queue' %}">Catalogue</a>{% endif %}
+          <a href="{% url 'repository:search' %}">Repository</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn secondary" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">Sign in</a>
+          <a href="{% url 'accounts:register' %}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% if request.resolver_match.view_name != "core:home" %}
+      <div class="bar page-navigation" aria-label="Page navigation">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="{% url 'core:home' %}">Home</a>
+          {% if request.resolver_match.view_name == "reporting:dashboard" %}
+            <span aria-current="page">/ Dashboard</span>
+          {% else %}
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'reporting:dashboard' %}">Dashboard</a>
+          {% endif %}
+        </nav>
+      </div>
+    {% endif %}
+  </header>
+  <main id="main-content">
+    {% if messages %}
+      <ul class="messages">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if request.resolver_match.view_name != "core:home" %}
+    <button class="back-button" type="button" onclick="history.back()" aria-label="Go back">⬅️ Back</button>
+  {% endif %}
+  <script>
+    document.querySelectorAll("table").forEach(function (table) {
+      if (!table.parentElement.classList.contains("table-scroll")) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "table-scroll";
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>{{ project.title }}</h1>
+  <p class="muted">
+    {{ project.student_name }} &middot; {{ project.student.registration_number }}
+    &middot; {{ project.student.programme }}
+  </p>
+
+  <dl>
+    <dt>Department</dt><dd>{{ project.department }}</dd>
+    <dt>Academic year</dt><dd>{{ project.academic_year }}</dd>
+    <dt>Research field</dt><dd>{{ project.research_field }}</dd>
+    <dt>Supervisor</dt><dd>{{ project.supervisor|default:"-" }}</dd>
+    <dt>Access</dt><dd>{{ project.get_access_level_display }}</dd>
+    <dt>Published</dt><dd>{{ project.published_at|date:"j F Y" }}</dd>
+  </dl>
+
+  <h2 style="font-size:1.1rem">Abstract</h2>
+  <p>{{ project.abstract|linebreaksbr }}</p>
+
+  <h2 style="font-size:1.1rem">Keywords</h2>
+  <p>
+    {% for keyword in project.keywords.all %}{{ keyword.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}
+  </p>
+
+  {% if documents %}
+    <h2 style="font-size:1.1rem">Document</h2>
+    <ul>
+      {% for document in documents %}
+        <li>
+          v{{ document.version }} &middot;
+          <a href="{% url 'repository:document_download' document.pk %}">{{ document.original_name }}</a>
+          &middot; <span class="muted">{{ document.size_bytes }} bytes</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+
+<p style="margin-top:1rem">
+  <a href="{% url 'repository:search' %}">&larr; Back to search</a>
+</p>
+{% endblock %}

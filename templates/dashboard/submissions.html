@@ -1,0 +1,90 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}My submissions &middot; LUANAR RDMS{% endblock %}
+
+{% block breadcrumb %}My submissions{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'repository:project_edit' %}">Submit Research</a>
+  <a class="sidebar__link is-active" href="{% url 'reporting:submissions' %}">My Submissions</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>My submission</h1>
+  <p>Everything you have submitted, and every decision recorded on it.</p>
+  <div class="hero__underline"></div>
+</section>
+
+{% if project %}
+  <section class="panel" style="margin-top:1.25rem">
+    <div class="panel__head">
+      <h2>{{ project.title }}</h2>
+      <span class="chip">{{ project.get_status_display }}</span>
+    </div>
+    <div class="panel__body">
+      <p class="record-row__meta">
+        {{ project.academic_year }} &middot; {{ project.research_field }}
+        &middot; Supervisor: {{ project.supervisor|default:"not assigned yet" }}
+      </p>
+
+      {% if project.status == "REVISION_REQUIRED" %}
+        <p><strong>Action needed:</strong> revise the project and submit again.</p>
+      {% elif project.status == "METADATA_REVISION" %}
+        <p><strong>Action needed:</strong> correct the details and return it to the library.</p>
+      {% elif project.status == "APPROVED" %}
+        <p>Approved by your supervisor. It is now with the library for cataloguing.</p>
+      {% elif project.status == "PUBLISHED" %}
+        <p>Published in the repository on {{ project.published_at|date:"j F Y" }}.</p>
+      {% endif %}
+
+      <div class="actions submission-actions" style="margin-top:1rem">
+        <a class="btn-ghost" href="{% url 'repository:project_edit' %}">Open project</a>
+        {% if project.is_editable %}
+          <form method="post" action="{% url 'repository:project_submit' %}">
+            {% csrf_token %}
+            <button class="btn-primary" type="submit">Submit to supervisor</button>
+          </form>
+        {% endif %}
+        <button class="btn-ghost submission-back-button" type="button" onclick="history.back()" aria-label="Go back">⬅️ Back</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:1.25rem">
+    <div class="panel__head"><h2>Decisions and reasons</h2></div>
+    <div class="panel__body">
+      {% for review in reviews %}
+        <div class="record-row">
+          <div class="record-row__title">
+            <strong>{{ review.get_decision_display }}</strong>
+            <span class="record-row__meta">
+              {{ review.reviewer }} &middot; {{ review.created_at|date:"j M Y, H:i" }}
+            </span>
+            <p style="margin:.4rem 0 0">{{ review.comment }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <p class="empty">No decision has been recorded yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <section class="panel" style="margin-top:1.25rem">
+    <div class="panel__body">
+      <p class="empty">You have not submitted a project yet.</p>
+      <div class="submission-actions">
+        <a class="btn-primary" href="{% url 'repository:project_edit' %}">Start my project</a>
+        <button class="btn-ghost submission-back-button" type="button" onclick="history.back()" aria-label="Go back">⬅️ Back</button>
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

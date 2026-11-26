@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Update profile &middot; LUANAR RDMS{% endblock %}
+
+{% block breadcrumb %}Update profile{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link is-active" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Update my profile</h1>
+  <p>Your name and contact details. Registration details are maintained by your department.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<section class="panel" style="margin-top:1.25rem">
+  <div class="panel__body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if account_form.non_field_errors %}
+        <ul class="errorlist">{{ account_form.non_field_errors }}</ul>
+      {% endif %}
+
+      {% for field in account_form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      {% endfor %}
+
+      {% if profile_form %}
+        {% for field in profile_form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        {% endfor %}
+      {% endif %}
+
+      <div class="actions profile-actions" style="margin-top:1.25rem">
+        <button class="btn-primary" type="submit">Save changes</button>
+        <button class="btn-ghost profile-back-button" type="button" onclick="history.back()" aria-label="Go back">⬅️ Back</button>
+        <a class="btn-ghost" href="{% url 'reporting:profile' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

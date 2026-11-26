@@ -1,0 +1,123 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUANAR Research Database Management System</title>
+  <meta name="description" content="The central repository for LUANAR student research: submission, supervisor review, library cataloguing and public discovery.">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=7">
+</head>
+<body class="landing">
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <img class="masthead__logo" src="{% static 'images/luanar-logo.png' %}" alt="LUANAR logo">
+      <div>
+        <p class="masthead__name">Lilongwe University of Agriculture and Natural Resources</p>
+        <p class="masthead__slogan">Knowledge, Innovation, Excellence</p>
+      </div>
+
+      {% if user.is_authenticated %}
+        <div class="masthead__account">
+          <span>Signed in as <strong>{{ user.get_full_name|default:user.username }}</strong></span>
+          {% if user.student_profile %}<a href="{% url 'repository:project_edit' %}">My project</a>{% endif %}
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Sign out</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <main class="hero">
+    <div class="hero__card">
+      <p class="hero__eyebrow">LUANAR RESEARCH DATABASE</p>
+      <h1 class="hero__title">Every student research project in one trusted place</h1>
+      <p class="hero__lead">
+        A central repository for undergraduate research at LUANAR &mdash;
+        from the first draft a student submits, through supervisor review, to library
+        cataloguing and public discovery.
+      </p>
+
+      <div class="explore">
+
+        <details class="explore__disclosure">
+          <summary class="btn btn--primary">Explore</summary>
+
+          <div class="explore__options">
+            <a class="role" href="{% url 'accounts:student_login' %}">
+              <span class="role__name">Student</span>
+              <span class="role__desc">Register | Student Sign In</span>
+            </a>
+            <a class="role" href="{% url 'accounts:staff_login' %}">
+              <span class="role__name">Staff</span>
+              <span class="role__desc">Staff Sign In</span>
+            </a>
+            <a id="about-toggle" class="about-link" href="#about">About</a>
+          </div>
+        </details>
+
+        <a id="learn-toggle" class="btn btn--ghost" href="#inspiration">Learn more</a>
+      </div>
+    </div>
+  </main>
+
+  <section id="about" class="about">
+    <div class="about__inner">
+      <h2>About the central repository</h2>
+      <p>
+        The LUANAR Research Database Management System is the institution&rsquo;s single
+        record of student research. It replaces projects scattered across departmental
+        folders, shared drives and personal email with one structured, searchable
+        collection that the university can rely on.
+      </p>
+      <p>
+        Every project is held with its title, authors, department, programme, academic
+        year, research field, keywords, supervising staff and the final document. What
+        a student submits is the same record a supervisor reviews and the same record
+        the library catalogues and publishes &mdash; nobody retypes it.
+      </p>
+      <p class="section-close"><a href="#">Close</a></p>
+    </div>
+  </section>
+
+  <section id="inspiration" class="inspire">
+    <div class="inspire__inner">
+      <h2>Inspiration</h2>
+      <p>
+        Every research project represents an idea, an investigation and a
+        contribution to knowledge. The LUANAR Digital Research Repository brings
+        these contributions together in one accessible, organised and secure
+        digital environment.
+      </p>
+      <p>
+        Whether you are a student seeking academic inspiration, a lecturer
+        exploring previous studies, a supervisor guiding research, or a
+        researcher identifying opportunities for further investigation, this
+        platform connects you to the knowledge generated within our university.
+      </p>
+      <p class="inspire__creed">
+        <span>Explore existing research.</span>
+        <span>Build upon previous discoveries.</span>
+        <span>Contribute to a future driven by knowledge</span>
+      </p>
+
+      <p class="section-close"><a href="#">Close</a></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    &COPY; 2026 LUANAR &middot; Research Database Management System
+  </footer>
+
+</body>
+</html>

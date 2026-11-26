@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Supervision &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Projects awaiting your decision</h1>
+  <p class="muted">{{ staff }} &middot; {{ awaiting|length }} awaiting review</p>
+
+  {% if awaiting %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Student</th>
+          <th>Submitted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for project in awaiting %}
+          <tr>
+            <td>{{ project.title }}</td>
+            <td>{{ project.student_name }}<br><span class="muted">{{ project.student.registration_number }}</span></td>
+            <td>{{ project.submitted_at|date:"j M Y, H:i" }}</td>
+            <td><a href="{% url 'repository:review_detail' project.pk %}">Review</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">Nothing is waiting for you right now.</p>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h2 style="font-size:1.1rem">Recently decided</h2>
+
+  {% if decided %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Project</th><th>Student</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for project in decided %}
+          <tr>
+            <td><a href="{% url 'repository:review_detail' project.pk %}">{{ project.title }}</a></td>
+            <td>{{ project.student_name }}</td>
+            <td>{{ project.get_status_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">No decisions recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Documents &middot; LUANAR RDMS{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Project document</h1>
+  <p class="muted">{{ project.title }}</p>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{{ form.non_field_errors }}</ul>
+    {% endif %}
+
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+      {{ field.errors }}
+    {% endfor %}
+
+    <div class="actions">
+      <button class="btn" type="submit">Upload</button>
+      <a class="btn secondary" href="{% url 'repository:project_edit' %}">Back to project</a>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h2 style="font-size:1.15rem">Uploaded documents</h2>
+
+  {% if documents %}
+    <ul>
+      {% for document in documents %}
+        <li>
+          v{{ document.version }} &middot; {{ document.original_name }}
+          &middot; {{ document.size_bytes }} bytes
+          &middot; {{ document.created_at }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No documents uploaded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Secrets
+.env
+
+# Local database artefacts
+db.sqlite3
+
+# Uploaded and collected files
+/media/*
+!/media/.gitkeep
+/staticfiles/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+*.log
+
+# Database dumps
+backups/

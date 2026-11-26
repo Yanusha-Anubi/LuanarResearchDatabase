@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Repository &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Search the repository</h1>
+  <p class="muted">
+    Published research from LUANAR.
+    {% if not user.is_authenticated %}
+      Sign in to see records marked internal to the university.
+    {% endif %}
+  </p>
+
+  <form method="get" novalidate>
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {{ field.errors }}
+    {% endfor %}
+
+    <div class="actions">
+      <button class="btn" type="submit">Search</button>
+      <a class="btn secondary" href="{% url 'repository:search' %}">Clear</a>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <p class="muted">{{ count }} record{{ count|pluralize }} found</p>
+
+  {% if records %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Student</th><th>Department</th><th>Field</th><th>Year</th><th>Access</th></tr>
+      </thead>
+      <tbody>
+        {% for project in records %}
+          <tr>
+            <td><a href="{% url 'repository:record_detail' project.pk %}">{{ project.title }}</a></td>
+            <td>{{ project.student_name }}</td>
+            <td>{{ project.department }}</td>
+            <td>{{ project.research_field }}</td>
+            <td>{{ project.academic_year }}</td>
+            <td>{{ project.get_access_level_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">No records match those filters. Try clearing one of them.</p>
+  {% endif %}
+</div>
+{% endblock %}

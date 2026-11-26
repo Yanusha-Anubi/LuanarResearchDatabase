@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if staff_registration %}Staff registration{% else %}Student registration{% endif %} &middot; LUANAR RDMS</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=3">
+</head>
+<body class="auth">
+  <main class="auth-shell auth-shell--wide">
+
+    <a class="auth-home" href="{% url 'core:home' %}">
+      <img class="auth-logo" src="{% static 'images/luanar-logo.png' %}" alt="LUANAR logo">
+    </a>
+
+    <div class="auth-card">
+      {% if staff_registration %}
+        <h1 class="auth-title">Staff registration</h1>
+        <p class="auth-sub">Lecturer, librarian and administrator accounts</p>
+
+        <!--<p>
+          Staff accounts are not created here. They carry the authority to supervise
+          or catalogue research, so an administrator creates them and assigns the
+          correct unit and staff number.
+        </p>-->
+        <p class="muted">
+          Ask the system administrator to create your
+          account. Once it exists, sign in below.
+        </p>
+
+        <div class="actions" style="margin-top:1.5rem">
+          <a class="auth-btn" href="{% url 'accounts:staff_login' %}" style="display:block; text-align:center; text-decoration:none">
+            Go to sign in
+          </a>
+        </div>
+
+        <p class="auth-alt">
+          A student? <a href="{% url 'accounts:register' %}">Create a student account</a>
+        </p>
+      {% else %}
+        <h1 class="auth-title">Student registration</h1>
+        <p class="auth-sub">Create your LUANAR research account</p>
+
+        {% if form.non_field_errors %}
+          <p class="auth-error" role="alert">{{ form.non_field_errors.0 }}</p>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          {% endfor %}
+
+          <button class="auth-btn" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-alt">
+          Already registered? <a href="{% url 'accounts:student_login' %}">Student sign in</a>
+        </p>
+         <p class="auth-alt auth-alt--quiet">
+          Staff member? <a href="{% url 'accounts:register' %}?role=staff">Staff registration</a>
+        </p> 
+      {% endif %}
+    </div>
+
+    <p class="auth-foot">LUANAR &middot; Knowledge, Innovation, Excellence</p>
+  </main>
+</body>
+</html>

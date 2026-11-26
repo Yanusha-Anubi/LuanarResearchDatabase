@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}My project &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>My research project</h1>
+
+  {% if project %}
+    <p class="muted">
+      {{ project.student_name }} &middot; {{ project.student.registration_number }} &middot;
+      {{ project.student.programme }}
+    </p>
+    <p>
+      <strong>Status:</strong> {{ project.get_status_display }}
+      {% if project.supervisor %}&middot; <strong>Supervisor:</strong> {{ project.supervisor }}{% endif %}
+    </p>
+  {% else %}
+    <p class="muted">Describe your project below. You can upload the document afterwards.</p>
+  {% endif %}
+
+  {% if form %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{{ form.non_field_errors }}</ul>
+      {% endif %}
+
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+        {{ field.errors }}
+      {% endfor %}
+
+      <div class="actions">
+        <button class="btn" type="submit">Save details</button>
+        {% if project %}
+          <a class="btn secondary" href="{% url 'repository:document_upload' %}">
+            Documents ({{ project.documents.count }})
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if project %}
+      <div style="margin-top:1.5rem; border-top:1px solid #e3e9e6; padding-top:1.25rem">
+        {% if not project.supervisor %}
+          <p class="helptext">Choose and save a supervisor above before submitting.</p>
+        {% elif not project.documents.exists %}
+          <p class="helptext">Upload your project document before submitting.</p>
+        {% else %}
+          <form method="post" action="{% url 'repository:project_submit' %}">
+            {% csrf_token %}
+            <button class="btn" type="submit">Submit to supervisor</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <p class="muted">
+      This project is with your supervisor. Details and documents are locked until a
+      decision is recorded.
+    </p>
+
+    <dl>
+      <dt><strong>Title</strong></dt><dd>{{ project.title }}</dd>
+      <dt><strong>Research field</strong></dt><dd>{{ project.research_field }}</dd>
+      <dt><strong>Academic year</strong></dt><dd>{{ project.academic_year }}</dd>
+      <dt><strong>Submitted</strong></dt><dd>{{ project.submitted_at|default:"-" }}</dd>
+    </dl>
+
+    <div class="actions">
+      <a class="btn secondary" href="{% url 'repository:document_upload' %}">Documents</a>
+    </div>
+
+    <h2 style="font-size:1.1rem; margin-top:1.75rem">Supervisor comments</h2>
+    {% for review in project.reviews.all %}
+      <p>
+        <strong>{{ review.get_decision_display }}</strong>
+        by {{ review.reviewer }}
+        on {{ review.created_at }}
+        <br>{{ review.comment }}
+      </p>
+    {% empty %}
+      <p class="muted">No decision recorded yet.</p>
+    {% endfor %}
+  {% endif %}
+</div>
+
+{% if similar %}
+<div class="card" style="margin-top:1.25rem">
+  <h2 style="font-size:1.1rem">Possible overlap with published research</h2>
+  <p class="helptext">
+    These records look similar to your title or keywords. Overlap is not a problem,
+    but say clearly how your work differs &mdash; your supervisor will look for it.
+  </p>
+  <ul>
+    {% for other, score in similar %}
+      <li>
+        <a href="{% url 'repository:record_detail' other.pk %}">{{ other.title }}</a>
+        &mdash; {{ other.student_name }}, {{ other.academic_year }}
+        <span class="muted">({{ score|floatformat:2 }} similar)</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<datalist id="keyword-options">
+  {% for name in keywords %}<option value="{{ name }}"></option>{% endfor %}
+</datalist>
+
+<datalist id="research-field-options">
+  {% for name in research_fields %}<option value="{{ name }}"></option>{% endfor %}
+</datalist>
+{% endblock %}

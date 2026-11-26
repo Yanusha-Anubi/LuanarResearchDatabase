@@ -1,0 +1,133 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Reports &middot; LUANAR RDMS{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  {% if librarian %}<a class="sidebar__link" href="{% url 'repository:catalogue_queue' %}">Catalogue</a>{% endif %}
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link is-active" href="{% url 'reporting:reports' %}">Reports</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Repository statistics</h1>
+  <p>Figures for the whole repository: volume, approval, publication and readership.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<div class="grid" style="margin-top:1.25rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Projects</p><h2 style="margin:0">{{ total_projects }}</h2>
+  </div></section>
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Published</p><h2 style="margin:0">{{ published }}</h2>
+  </div></section>
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Awaiting review</p><h2 style="margin:0">{{ awaiting_review }}</h2>
+  </div></section>
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Awaiting cataloguing</p><h2 style="margin:0">{{ awaiting_catalogue }}</h2>
+  </div></section>
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Approval rate</p><h2 style="margin:0">{{ approval_rate }}%</h2>
+  </div></section>
+  <section class="panel"><div class="panel__body">
+    <p class="record-row__meta">Downloads</p><h2 style="margin:0">{{ total_downloads }}</h2>
+  </div></section>
+</div>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Projects by department</h2>
+      <a href="{% url 'reporting:export_csv' %}">Export CSV &darr;</a>
+    </div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Department</th><th>Total</th><th>Published</th></tr></thead>
+        <tbody>
+          {% for row in by_department %}
+            <tr>
+              <td>{{ row.student__programme__department__name|default:"-" }}</td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.published }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="empty">No projects recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Projects by academic year</h2></div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Academic year</th><th>Total</th><th>Published</th></tr></thead>
+        <tbody>
+          {% for row in by_year %}
+            <tr>
+              <td>{{ row.academic_year__label }}</td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.published }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="empty">No projects recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head"><h2>Most downloaded documents</h2></div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Document</th><th>Project</th><th>Downloads</th></tr></thead>
+        <tbody>
+          {% for document in top_documents %}
+            <tr>
+              <td>{{ document.original_name }}</td>
+              <td>{{ document.project.title }}</td>
+              <td>{{ document.download_count }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="empty">No documents uploaded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Projects by status</h2></div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Status</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for label, count in by_status.items %}
+            <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

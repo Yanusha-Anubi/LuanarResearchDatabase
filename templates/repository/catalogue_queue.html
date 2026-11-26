@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogue &middot; LUANAR RDMS{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Awaiting cataloguing</h1>
+  <p class="muted">{{ awaiting|length }} approved record{{ awaiting|length|pluralize }} to verify</p>
+
+  {% if awaiting %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Project</th><th>Student</th><th>Supervisor</th><th>Field</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for project in awaiting %}
+          <tr>
+            <td>{{ project.title }}</td>
+            <td>{{ project.student_name }}<br><span class="muted">{{ project.student.registration_number }}</span></td>
+            <td>{{ project.supervisor|default:"-" }}</td>
+            <td>{{ project.research_field }}</td>
+            <td><a href="{% url 'repository:catalogue_detail' project.pk %}">Verify</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">Nothing is waiting for cataloguing.</p>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h1>Published records</h1>
+
+  {% if published %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Project</th><th>Student</th><th>Published</th><th>Access</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for project in published %}
+          <tr>
+            <td>{{ project.title }}</td>
+            <td>{{ project.student_name }}</td>
+            <td>{{ project.published_at|date:"j M Y" }}</td>
+            <td>{{ project.get_access_level_display }}</td>
+            <td><a href="{% url 'repository:catalogue_detail' project.pk %}">Manage</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="helptext"><a href="{% url 'repository:published_list' %}">View the public repository listing</a></p>
+  {% else %}
+    <p class="muted">No records have been published yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

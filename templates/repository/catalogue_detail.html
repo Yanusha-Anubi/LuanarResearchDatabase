@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogue record &middot; LUANAR RDMS{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>{{ project.title }}</h1>
+  <p class="muted">
+    {{ project.student_name }} &middot; {{ project.student.registration_number }} &middot;
+    {{ project.student.programme }} &middot; {{ project.academic_year }}
+  </p>
+  <p>
+    <strong>Status:</strong> {{ project.get_status_display }}
+    &middot; <strong>Field:</strong> {{ project.research_field }}
+    &middot; <strong>Access:</strong> {{ project.get_access_level_display }}
+    {% if project.published_at %}&middot; <strong>Published:</strong> {{ project.published_at|date:"j M Y" }}{% endif %}
+  </p>
+
+  <h2 style="font-size:1.1rem">Abstract</h2>
+  <p>{{ project.abstract|linebreaksbr }}</p>
+
+  <h2 style="font-size:1.1rem">Keywords</h2>
+  <p>
+    {% for keyword in project.keywords.all %}{{ keyword.name }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}
+  </p>
+
+  <h2 style="font-size:1.1rem">Documents</h2>
+  {% if documents %}
+    <ul>
+      {% for document in documents %}
+        <li>
+          v{{ document.version }} &middot; {{ document.original_name }}
+          &middot; <a href="{% url 'repository:document_download' document.pk %}">download</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No documents uploaded.</p>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h2 style="font-size:1.1rem">Cataloguing decision</h2>
+  <p class="helptext">
+    Publishing makes the record visible according to the access level you choose.
+    A record returned for metadata revision goes back to the student, and their
+    corrected record returns here rather than to the supervisor.
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{{ form.non_field_errors }}</ul>
+    {% endif %}
+
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+      {{ field.errors }}
+    {% endfor %}
+
+    <div class="actions">
+      <button class="btn" type="submit">Record decision</button>
+      <a class="btn secondary" href="{% url 'repository:catalogue_queue' %}">Back to catalogue</a>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h2 style="font-size:1.1rem">Decision history</h2>
+  {% for review in reviews %}
+    <p>
+      <strong>{{ review.get_decision_display }}</strong>
+      &middot; {{ review.reviewer }}
+      &middot; {{ review.created_at|date:"j M Y, H:i" }}
+      <br>{{ review.comment }}
+    </p>
+  {% empty %}
+    <p class="muted">No decisions recorded yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Signed out - LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:420px">
+  <h1>Signed out</h1>
+  <p class="muted">You have been signed out of the system.</p>
+  <div class="actions">
+    <a class="btn" href="{% url 'accounts:login' %}">Sign in again</a>
+  </div>
+</div>
+{% endblock %}

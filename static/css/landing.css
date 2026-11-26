@@ -1,0 +1,500 @@
+﻿/* LUANAR RDMS landing page.
+   Background images are referenced relative to this file: ../images/...
+   so they resolve correctly both in development and after collectstatic. */
+
+:root {
+  --ink: #10231b;
+  --green: #0b6e4f;
+  --green-deep: #06382a;
+  --gold: #d8b64a;
+  --paper: #ffffff;
+  --muted: #d9e7e1;
+  --line: #dbe6e1;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body.landing {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: #f4f7f5;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- masthead */
+
+.masthead {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background-color: var(--green-deep);
+  background-image: url("../images/landing-header.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    95deg,
+    rgba(3, 34, 24, 0.94) 0%,
+    rgba(3, 34, 24, 0.80) 45%,
+    rgba(3, 34, 24, 0.38) 100%
+  );
+}
+
+.masthead__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.masthead__logo {
+  height: 58px;
+  width: auto;
+  background: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+  flex: none;
+}
+
+.masthead__name {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+
+.masthead__slogan {
+  margin: 0.15rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+}
+
+.masthead__account {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+}
+
+.masthead__account span { opacity: 0.9; }
+
+.masthead__account a {
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.link-button:hover,
+.masthead__account a:hover { border-bottom-color: var(--gold); color: var(--gold); }
+
+/* ------------------------------------------------------------------- hero */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - 92px);
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.5rem;
+  background-color: #0d2a20;
+  background-image: url("../images/admin-block.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 30, 22, 0.86) 0%,
+    rgba(6, 30, 22, 0.70) 55%,
+    rgba(6, 30, 22, 0.88) 100%
+  );
+}
+
+.hero__card {
+  max-width: 760px;
+  text-align: center;
+  color: #fff;
+}
+
+.hero__eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hero__title {
+  margin: 0 0 1.15rem;
+  font-size: clamp(1.85rem, 4.2vw, 3rem);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+
+.hero__lead {
+  margin: 0 auto 2.25rem;
+  max-width: 60ch;
+  font-size: 1.03rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- explore */
+
+.explore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 0.97rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn--primary {
+  background: var(--gold);
+  color: #241c00;
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background: #efd073;
+  transform: translateY(-1px);
+}
+
+.explore__options {
+  width: 100%;
+  max-width: 540px;
+  display: grid;
+  gap: 0.8rem;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.explore__options[hidden] { display: none; }
+.explore__options.is-open { opacity: 1; transform: none; }
+
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.2rem;
+  text-align: left;
+  text-decoration: none;
+  color: #fff;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.role:hover,
+.role:focus-visible {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.role__name { font-weight: 650; font-size: 1.04rem; }
+.role__desc { font-size: 0.88rem; color: var(--muted); }
+
+.about-link {
+  justify-self: center;
+  display: inline-block;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0.5rem;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.85;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.about-link:hover,
+.about-link:focus-visible { color: var(--gold); border-bottom-color: var(--gold); opacity: 1; }
+
+/* ------------------------------------------------------------------ about */
+
+.about {
+  background: var(--paper);
+  border-top: 4px solid var(--gold);
+  padding: 4rem 1.5rem 4.5rem;
+}
+
+.about__inner { max-width: 780px; margin: 0 auto; }
+
+.about h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  letter-spacing: -0.01em;
+}
+
+.about p { margin: 0 0 1rem; color: #35473f; max-width: 68ch; }
+
+.flow {
+  counter-reset: step;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.flow li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfdfc;
+}
+
+.flow li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.flow strong { display: block; font-size: 0.98rem; }
+.flow span { color: #4d6159; font-size: 0.9rem; }
+
+/* ------------------------------------------------------- messages, footer */
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0.9rem 1.5rem;
+  background: #e7f4ec;
+  border-bottom: 1px solid #bcdfc9;
+  color: #14532d;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.foot {
+  padding: 1.6rem 1.5rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #5d6f68;
+  background: #eef3f0;
+}
+
+/* -------------------------------------------------------------- responsive */
+
+img, video, canvas, svg { max-width: 100%; height: auto; }
+
+@media (max-width: 1024px) {
+  .masthead__inner { padding-inline: 1.25rem; }
+  .hero { padding-inline: 1.25rem; }
+  .hero__card { max-width: 760px; }
+}
+
+@media (max-width: 768px) {
+  .masthead__inner { flex-wrap: wrap; }
+  .masthead__account { width: 100%; margin-left: 0; }
+  .masthead__account a,
+  .masthead__account button { min-height: 44px; }
+  .hero { min-height: auto; padding: 3.5rem 1rem; }
+  .hero__title { font-size: clamp(2rem, 9vw, 3rem); }
+  .explore__options { width:100%; }
+  .role { width:100%; }
+  .explore__cta { flex-direction:column; }
+  .btn { min-height:44px; }
+}
+
+@media (max-width: 640px) {
+  .masthead__inner { flex-wrap: wrap; }
+  .masthead__logo { height: 46px; }
+  .masthead__slogan { font-size: 1rem; }
+  .masthead__account { width: 100%; margin-left: 0; justify-content: flex-start; }
+  .hero { padding: 3rem 1.15rem; min-height: auto; }
+  .hero__lead { font-size: 0.98rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ------------------------------------------------------- call-to-action row */
+
+.explore__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--gold);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ---------------------------------------------------- disclosure sections */
+
+/* About and Inspiration are revealed by the URL fragment, using :target.
+   This works with no JavaScript at all, so a cached or blocked script cannot
+   break it, and each section becomes a shareable link. */
+
+.about,
+.inspire { display: none; }
+
+.about:target,
+.inspire:target { display: block; }
+
+.section-close {
+  margin: 2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.section-close a {
+  color: inherit;
+  opacity: 0.75;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+.section-close a:hover { opacity: 1; }
+
+/* ------------------------------------------------------------- inspiration */
+
+.inspire {
+  padding: 4.5rem 1.5rem;
+  background: #000000;
+  border-top: 4px solid var(--gold);
+  color: #ffffff;
+}
+
+.inspire__inner { max-width: 760px; margin: 0 auto; }
+
+.inspire h2 {
+  margin: 0 0 1.5rem;
+  color: #ffffff;
+  font-size: clamp(1.5rem, 3vw, 2.05rem);
+  letter-spacing: -0.01em;
+}
+
+.inspire p {
+  margin: 0 0 1.1rem;
+  color: #ffffff;
+  font-size: 1.02rem;
+  max-width: 66ch;
+}
+
+.inspire__creed {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.inspire__creed span {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------- native disclosure: Explore */
+
+/* <details>/<summary> replaces the JavaScript toggle, so the reveal works
+   even with scripting disabled and cannot break on a stale cached script. */
+
+.explore__disclosure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.explore__disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.explore__disclosure > summary::-webkit-details-marker { display: none; }
+.explore__disclosure > summary::marker { content: ""; }
+
+.explore__disclosure[open] > summary { background: #efd073; }
+
+.explore__disclosure:not([open]) .explore__options { display: none; }
+
+.explore__disclosure[open] .explore__options {
+  display: grid;
+  opacity: 1;
+  transform: none;
+  margin-top: 1rem;
+}

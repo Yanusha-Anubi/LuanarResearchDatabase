@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Account not set up &middot; LUANAR RDMS{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link is-active" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">Notifications</a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Your account is not set up yet</h1>
+  <p>This login exists, but it is not linked to a student record or a staff record.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<section class="panel" style="margin-top:1.25rem">
+  <div class="panel__body">
+    <p>
+      A dashboard is chosen from your record: a student record opens the student
+      dashboard, a staff record opens the supervision or catalogue dashboard.
+    </p>
+    <p class="muted">
+      Ask an administrator to attach the missing record to your account, then sign in
+      again.
+    </p>
+    <form method="post" action="{% url 'logout' %}" style="margin-top:1rem">
+      {% csrf_token %}
+      <button class="btn-primary" type="submit">Sign out</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

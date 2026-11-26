@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Supervision &middot; LUANAR RDMS{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link is-active" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'repository:review_queue' %}">Supervision Queue</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+  <p>{{ awaiting|length }} project{{ awaiting|length|pluralize }} waiting for your decision.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Awaiting your decision</h2>
+      <a href="{% url 'repository:review_queue' %}">Open queue &rarr;</a>
+    </div>
+    <div class="panel__body">
+      {% if awaiting %}
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Project</th><th>Student</th><th>Submitted</th></tr></thead>
+          <tbody>
+            {% for project in awaiting %}
+              <tr>
+                <td><a href="{% url 'repository:review_detail' project.pk %}">{{ project.title }}</a></td>
+                <td>{{ project.student_name }}</td>
+                <td>{{ project.submitted_at|date:"j M Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      {% else %}
+        <p class="empty">Nothing is waiting for you.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head"><h2>Quick actions</h2></div>
+    <div class="panel__body quick">
+      <a href="{% url 'repository:review_queue' %}">Review submissions</a>
+      <a href="{% url 'repository:search' %}">Search the repository</a>
+      <a href="{% url 'reporting:profile' %}">Update my profile</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

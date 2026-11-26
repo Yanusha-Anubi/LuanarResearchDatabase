@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}My profile &middot; LUANAR RDMS{% endblock %}
+
+{% block breadcrumb %}My profile{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  {% if student %}<a class="sidebar__link" href="{% url 'repository:project_edit' %}">Submit Research</a>
+  <a class="sidebar__link" href="{% url 'reporting:submissions' %}">My Submissions</a>{% endif %}
+  {% if librarian %}<a class="sidebar__link" href="{% url 'repository:catalogue_queue' %}">Catalogue</a>{% endif %}
+  {% if supervisor %}<a class="sidebar__link" href="{% url 'repository:review_queue' %}">Supervision Queue</a>{% endif %}
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link is-active" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>{{ user.get_full_name|default:user.username }}</h1>
+  <p>{{ user.get_role_display }}{% if student %} &middot; {{ student.registration_number }}{% endif %}</p>
+  <div class="hero__underline"></div>
+</section>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head"><h2>My details</h2></div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <tbody>
+          <tr><th>Username</th><td>{{ user.username }}</td></tr>
+          <tr><th>Name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+          <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+          <tr><th>Role</th><td>{{ user.get_role_display }}</td></tr>
+          {% if student %}
+            <tr><th>Registration</th><td>{{ student.registration_number }}</td></tr>
+            <tr><th>Programme</th><td>{{ student.programme }}</td></tr>
+            <tr><th>Department</th><td>{{ student.programme.department }}</td></tr>
+            <tr><th>Year of study</th><td>{{ student.year_of_study }}</td></tr>
+            <tr><th>Phone</th><td>{{ student.phone|default:"-" }}</td></tr>
+          {% endif %}
+          {% if staff %}
+            <tr><th>Staff number</th><td>{{ staff.staff_number }}</td></tr>
+            <tr><th>Type</th><td>{{ staff.get_staff_type_display }}</td></tr>
+            <tr><th>Department</th><td>{{ staff.department|default:"-" }}</td></tr>
+            <tr><th>Job title</th><td>{{ staff.job_title|default:"-" }}</td></tr>
+            <tr><th>Phone</th><td>{{ staff.phone|default:"-" }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+      </div>
+
+      <div class="actions profile-actions" style="margin-top:1rem">
+        <a class="btn-primary" href="{% url 'reporting:profile_edit' %}">Update profile</a>
+        <button class="btn-ghost profile-back-button" type="button" onclick="history.back()" aria-label="Go back">⬅️ Back</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head"><h2>Quick actions</h2></div>
+    <div class="panel__body quick">
+      <a href="{% url 'notifications:list' %}">Notifications</a>
+      <a href="{% url 'repository:search' %}">Search the repository</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

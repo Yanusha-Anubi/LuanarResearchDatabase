@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications &middot; LUANAR RDMS{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Notifications</h1>
+
+  {% if items %}
+    <form method="post" action="{% url 'notifications:mark_all_read' %}" style="margin-bottom:1rem">
+      {% csrf_token %}
+      <button class="btn secondary" type="submit">Mark all as read</button>
+    </form>
+
+    <ul style="list-style:none; padding:0">
+      {% for item in items %}
+        <li style="padding:.85rem 0; border-bottom:1px solid #e3e9e6">
+          <a href="{% url 'notifications:open' item.pk %}" style="text-decoration:none; color:inherit">
+            <strong>{{ item.title }}</strong>
+            {% if not item.is_read %}<span class="badge">new</span>{% endif %}
+            <br>
+            <span class="muted">{{ item.message }}</span>
+            <br>
+            <span class="helptext">{{ item.created_at|date:"j M Y, H:i" }} &middot; {{ item.get_kind_display }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">You have no notifications.</p>
+  {% endif %}
+</div>
+{% endblock %}

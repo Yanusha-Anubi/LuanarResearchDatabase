@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ login_title|default:"Sign in" }} &middot; LUANAR RESEARCH DATABASE</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=2">
+</head>
+<body class="auth">
+  <main class="auth-shell">
+
+    <a class="auth-home" href="{% url 'core:home' %}">
+      <img class="auth-logo" src="{% static 'images/luanar-logo.png' %}" alt="LUANAR logo">
+    </a>
+
+    <div class="auth-card">
+      <h1 class="auth-title">{{ login_title|default:"Sign in" }}</h1>
+      <p class="auth-sub">{{ login_subtitle|default:"LUANAR Research Database Management System" }}</p>
+
+      {% if form.errors %}
+        <p class="auth-error" role="alert">
+          {% if form.non_field_errors %}
+            {{ form.non_field_errors.0 }}
+          {% else %}
+            Your username and password did not match. Please try again.
+          {% endif %}
+        </p>
+      {% endif %}
+
+      <form method="post" action="{% if login_role == 'student' %}{% url 'accounts:student_login' %}{% elif login_role == 'staff' %}{% url 'accounts:staff_login' %}{% else %}{% url 'accounts:login' %}{% endif %}" novalidate>
+        {% csrf_token %}
+
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+
+        <input type="hidden"  name="next" value="{{ next }}">
+        <button class="auth-btn" type="submit">Sign in</button>
+      </form>
+
+      {% if login_role == "student" %}
+        <p class="auth-alt">Not yet registered? <a href="{% url 'accounts:register' %}">Create a student account</a></p>
+        <p class="auth-alt auth-alt--quiet">Staff member? <a href="{% url 'accounts:staff_login' %}">Sign in here</a></p>
+      {% elif login_role == "staff" %}
+        <p class="auth-alt">Student? <a href="{% url 'accounts:student_login' %}">Sign in here</a></p>
+        <p class="auth-alt auth-alt--quiet"><a href="{% url 'accounts:register' %}?role=staff">Staff registration information</a></p>
+      {% endif %}
+    </div>
+
+    <p class="auth-foot">LUANAR &middot; Knowledge, Innovation, Excellence</p>
+  </main>
+</body>
+</html>

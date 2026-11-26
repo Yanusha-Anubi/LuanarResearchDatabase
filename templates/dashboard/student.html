@@ -1,0 +1,106 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard &middot; LUANAR RDMS{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link is-active" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'repository:project_edit' %}">Submit Research</a>
+  <a class="sidebar__link" href="{% url 'reporting:submissions' %}">My Submissions</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+  <p>Explore, search and discover research work at the LUANAR Digital Research Repository.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<form class="search-row" method="get" action="{% url 'repository:search' %}">
+  <input type="search" name="q" placeholder="Search research by title, student, department or keywords">
+  <button class="btn-primary" type="submit">Search</button>
+  <a class="btn-primary" href="{% url 'repository:project_edit' %}">Submit Research &rarr;</a>
+</form>
+
+<div class="grid">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>Recent research in the repository</h2>
+      <a href="{% url 'repository:search' %}">View all &rarr;</a>
+    </div>
+    <div class="panel__body">
+      {% if recent %}
+        {% for project in recent %}
+          <div class="record-row">
+            <div class="record-row__title">
+              <strong>{{ project.title }}</strong>
+              <span class="record-row__meta">
+                {{ project.student_name }} &middot; {{ project.department }}
+                &middot; {{ project.academic_year }}
+              </span>
+            </div>
+            <div class="record-row__actions">
+              <a class="btn-ghost" href="{% url 'repository:record_detail' project.pk %}">Read abstract</a>
+              {% if project.documents.all %}
+                <a class="btn-primary" href="{% url 'repository:document_download' project.documents.first.pk %}">Download</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty">Nothing has been published yet.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head"><h2>Quick actions</h2></div>
+    <div class="panel__body quick">
+      <a href="{% url 'repository:project_edit' %}">Submit a research project</a>
+      <a href="{% url 'repository:search' %}">Search the repository</a>
+      <a href="{% url 'reporting:submissions' %}">Check my submission progress</a>
+      <a href="{% url 'reporting:profile' %}">Update my profile</a>
+    </div>
+  </aside>
+</div>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>My project status</h2>
+      <a href="{% url 'reporting:submissions' %}">Details &rarr;</a>
+    </div>
+    <div class="panel__body">
+      {% if project %}
+        <p><strong>{{ project.title }}</strong></p>
+        <p>
+          Status: <span class="chip">{{ project.get_status_display }}</span>
+          {% if project.supervisor %}&middot; Supervisor: {{ project.supervisor }}{% endif %}
+        </p>
+      {% else %}
+        <p class="empty">You have not started a project yet.</p>
+        <a class="btn-primary" href="{% url 'repository:project_edit' %}">Start my project</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head"><h2>Notifications</h2></div>
+    <div class="panel__body">
+      <p class="empty">
+        {% if unread_notifications %}
+          You have {{ unread_notifications }} unread notification{{ unread_notifications|pluralize }}.
+        {% else %}
+          No unread notifications.
+        {% endif %}
+      </p>
+      <a class="btn-ghost" href="{% url 'notifications:list' %}">Open notifications</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

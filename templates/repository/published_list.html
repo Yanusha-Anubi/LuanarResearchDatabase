@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Repository &middot; LUANAR RESEARCH DATABASE{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Published research</h1>
+  <p class="muted">
+    Approved projects, catalogued by the library.
+    {% if not user.is_authenticated %}
+      Sign in to see records marked internal to LUANAR.
+    {% endif %}
+  </p>
+
+  {% if records %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Student</th><th>Field</th><th>Year</th><th>Access</th></tr>
+      </thead>
+      <tbody>
+        {% for project in records %}
+          <tr>
+            <td>{{ project.title }}</td>
+            <td>{{ project.student_name }}</td>
+            <td>{{ project.research_field }}</td>
+            <td>{{ project.academic_year }}</td>
+            <td>{{ project.get_access_level_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">No records have been published yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

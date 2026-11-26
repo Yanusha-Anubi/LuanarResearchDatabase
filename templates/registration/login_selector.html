@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose sign-in type &middot; LUANAR RDMS</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=4">
+</head>
+<body class="auth">
+  <main class="auth-shell">
+    <a class="auth-home" href="{% url 'core:home' %}">
+      <img class="auth-logo" src="{% static 'images/luanar-logo.png' %}" alt="LUANAR logo">
+    </a>
+    <div class="auth-card">
+      <h1 class="auth-title">Choose sign-in type</h1>
+      <p class="auth-sub">Select the account section that matches your role</p>
+      <div class="actions" style="flex-direction:column">
+        <a class="auth-btn" href="{% url 'accounts:student_login' %}" style="text-align:center;text-decoration:none">Student sign in</a>
+        <a class="auth-btn" href="{% url 'accounts:staff_login' %}" style="text-align:center;text-decoration:none">Staff sign in</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}My project &middot; LUANAR RDMS{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>My research project</h1>
+
+  {% if project %}
+    <p class="muted">
+      {{ project.student_name }} &middot;
+      {{ project.student.registration_number }} &middot;
+      {{ project.student.programme }}
+    </p>
+  {% else %}
+    <p class="muted">Describe your project below. You can upload the document afterwards.</p>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{{ form.non_field_errors }}</ul>
+    {% endif %}
+
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="helptext">{{ field.help_text }}</p>{% endif %}
+      {{ field.errors }}
+    {% endfor %}
+
+    <div class="actions">
+      <button class="btn" type="submit">Save details</button>
+      {% if project %}
+        <a class="btn secondary" href="{% url 'repository:document_upload' %}">Upload document</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

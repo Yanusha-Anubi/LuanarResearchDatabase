@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Administration &middot; LUANAR RDMS{% endblock %}
+
+{% block navigation %}
+  <a class="sidebar__link is-active" href="{% url 'reporting:dashboard' %}">Dashboard</a>
+  <a class="sidebar__link" href="{% url 'admin:index' %}">Administration</a>
+  <a class="sidebar__link" href="{% url 'repository:search' %}">Explore Repository</a>
+  <a class="sidebar__link" href="{% url 'reporting:reports' %}">Reports</a>
+  <a class="sidebar__link" href="{% url 'notifications:list' %}">
+    Notifications
+    {% if unread_notifications %}<span class="sidebar__badge">{{ unread_notifications }}</span>{% endif %}
+  </a>
+  <a class="sidebar__link" href="{% url 'reporting:profile' %}">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+  <p>Overview of the repository: {{ published }} published record{{ published|pluralize }},
+     {{ users }} registered user{{ users|pluralize }}.</p>
+  <div class="hero__underline"></div>
+</section>
+
+<div class="grid" style="margin-top:1.25rem">
+  <section class="panel">
+    <div class="panel__head"><h2>Projects by status</h2></div>
+    <div class="panel__body">
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Status</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for label, count in counts.items %}
+            <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head"><h2>Quick actions</h2></div>
+    <div class="panel__body quick">
+      <a href="{% url 'admin:index' %}">Open administration</a>
+      <a href="{% url 'repository:search' %}">Search the repository</a>
+      <a href="{% url 'reporting:profile' %}">Update my profile</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
